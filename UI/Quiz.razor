@@ -1,0 +1,808 @@
+﻿@page "/quiz/{TopicId:int}"
+@layout SkillTreeProject.UI.EmptyLayout
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.JSInterop
+@rendermode RenderMode.InteractiveServer
+@using SkillTreeProject.BL
+@using SkillTreeProject.CoreDSA
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<!-- FontAwesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="quiz-container">
+    @if (isNavigating)
+    {
+        <div class="loading-screen">
+            <div class="spinner"></div>
+            <p>Continuing journey...</p>
+        </div>
+    }
+    else if (isLoading)
+    {
+        <div class="loading-screen">
+            <div class="spinner"></div>
+            <p>Generating adaptive quiz...</p>
+        </div>
+    }
+    else if (quizList == null || quizList.count == 0)
+    {
+        <div class="error-screen">
+            <i class="fas fa-exclamation-circle"></i>
+            <h2>No Questions Found</h2>
+            <p>This topic doesn't have a question bank yet.</p>
+            <button class="btn-primary" @onclick="GoHome">Return to Dashboard</button>
+        </div>
+    }
+    else if (showCertificate)
+    {
+        /* --- CONGRATULATIONS / CERTIFICATE UI --- */
+        <div class="results-card certificate-mode">
+            <div class="confetti-icon">
+                <i class="fas fa-award"></i>
+            </div>
+            <h1>Congratulations!</h1>
+            <p class="cert-text">You have mastered the topic</p>
+            <h2 class="cert-topic">@completedParentName</h2>
+
+            <div class="cert-badge">
+                <i class="fas fa-certificate"></i>
+                <span>Certificate Generated</span>
+            </div>
+
+            <div class="action-buttons">
+                <!-- DOWNLOAD BUTTON -->
+                <button class="btn-secondary full-width mb-2" @onclick="DownloadCertificate">
+                    <i class="fas fa-download"></i> Download Certificate
+                </button>
+                <button class="btn-primary full-width" @onclick="UnlockNext">Continue Journey</button>
+            </div>
+        </div>
+    }
+    else if (!quizFinished)
+    {
+        /* --- GAMEPLAY UI --- */
+        <div class="quiz-content">
+            <!-- Close Button -->
+            <button class="btn-close-card" @onclick="UnlockNext"><i class="fas fa-times"></i></button>
+
+            <!-- Counter -->
+            <div class="counter-badge">
+                Question @(questionIndex + 1) / @quizList.count
+            </div>
+
+            <!-- Header: Difficulty & Hint -->
+            <div class="quiz-header-inner">
+                <div class="difficulty-tag diff-@currentQ.Difficulty">
+                    @(currentQ.Difficulty == 1 ? "Easy" : currentQ.Difficulty == 2 ? "Medium" : "Hard")
+                </div>
+
+                <div class="hint-wrapper">
+                    <span class="hint-cost">Cost: 5 pts</span>
+                    <button class="btn-hint" @onclick="UseHint" title="Use Hint (-5 Points)" disabled="@(User.currentUser.Points < 5)">
+                        <i class="fas fa-lightbulb"></i> <span>Hint</span>
+                    </button>
+                    <div class="points-balance">Bal: @User.currentUser.Points</div>
+                </div>
+            </div>
+
+            <!-- Question Text -->
+            <h3 class="question-text">@currentQ.Text</h3>
+
+            <!-- Hint Display -->
+            @if (showHint)
+            {
+                <div class="hint-box">
+                    <i class="fas fa-info-circle"></i> @currentQ.Hint
+                </div>
+            }
+
+            <!-- Options -->
+            <div class="options-grid">
+                <div class="option @(selectedOption == "A" ? "selected" : "")" @onclick='() => SelectOption("A")'>
+                    <span class="opt-label">A</span> <span class="opt-text">@currentQ.OptionA</span>
+                </div>
+                <div class="option @(selectedOption == "B" ? "selected" : "")" @onclick='() => SelectOption("B")'>
+                    <span class="opt-label">B</span> <span class="opt-text">@currentQ.OptionB</span>
+                </div>
+                <div class="option @(selectedOption == "C" ? "selected" : "")" @onclick='() => SelectOption("C")'>
+                    <span class="opt-label">C</span> <span class="opt-text">@currentQ.OptionC</span>
+                </div>
+                <div class="option @(selectedOption == "D" ? "selected" : "")" @onclick='() => SelectOption("D")'>
+                    <span class="opt-label">D</span> <span class="opt-text">@currentQ.OptionD</span>
+                </div>
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="quiz-actions">
+                <button class="btn-secondary" @onclick="PreviousQuestion" disabled="@(questionIndex == 0)">
+                    <i class="fas fa-arrow-left"></i> Prev
+                </button>
+
+                <button class="btn-primary" @onclick="NextQuestion" disabled="@(string.IsNullOrEmpty(selectedOption))">
+                    @(questionIndex == quizList.count - 1 ? "Submit" : "Next") <i class="fas fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    }
+    else
+    {
+        /* --- RESULTS UI --- */
+        <div class="results-card">
+            <div class="score-circle @(percentage >= 70 ? "pass" : "fail")">
+                <h1>@percentage%</h1>
+                <span>@(percentage >= 70 ? "Passed" : "Failed")</span>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat">
+                    <strong>@score / @quizList.count</strong>
+                    <small>Correct</small>
+                </div>
+                <div class="stat">
+                    <strong>+@(percentage >= 70 ? 100 : 10)</strong>
+                    <small>XP Earned</small>
+                </div>
+            </div>
+
+            @if (mistakeQueue.Count > 0)
+            {
+                <div class="review-section">
+                    <h4>Mistake Review</h4>
+                    <div class="mistake-list">
+                        @{
+                            while (!mistakeQueue.IsEmpty())
+                            {
+                                Question m = mistakeQueue.Dequeue();
+                                <div class="mistake-item">
+                                    <strong>@m.Text</strong>
+                                    <p class="text-danger">Your answer was wrong.</p>
+                                    <p class="explanation">💡 @m.Explanation</p>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="action-buttons">
+                @if (percentage >= 70)
+                {
+                    <button class="btn-primary full-width" @onclick="UnlockNext">Continue Journey</button>
+                }
+                else
+                {
+                    <button class="btn-secondary full-width" @onclick="ReloadQuiz">Try Again</button>
+                }
+                <button class="btn-text" @onclick="GoHome">Back to Dashboard</button>
+            </div>
+        </div>
+    }
+
+    <!-- FIXED UNDO BUTTON -->
+    @if (!isNavigating && UserAction.CanUndo())
+    {
+        <button class="btn-undo-fixed animate-pop" @onclick="UndoLastAction" title="Undo / Back">
+            <i class="fas fa-undo"></i>
+        </button>
+    }
+</div>
+
+<style>
+    /* VARIABLES */
+    :root {
+        --bg-color: #D0D7E1;
+        --card-bg: #ffffff;
+        --primary: #064469;
+        --accent: #9CCDDB;
+        --text-color: #333;
+        --success: #4CAF50;
+        --danger: #F44336;
+        --warning: #FF9800;
+    }
+
+    .quiz-container {
+        min-height: 100vh;
+        background-color: var(--bg-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .quiz-content, .results-card {
+        background: var(--card-bg);
+        width: 100%;
+        max-width: 600px;
+        border-radius: 30px;
+        padding: 40px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        position: relative;
+        text-align: center;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    .loading-screen, .error-screen {
+        text-align: center;
+        color: #555;
+    }
+
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid var(--primary);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+
+    /* Close Button */
+    .btn-close-card {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        font-size: 1.2rem;
+        color: #aaa;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+        .btn-close-card:hover {
+            color: #555;
+        }
+
+    /* Counter Badge */
+    .counter-badge {
+        display: inline-block;
+        background: #f0f4f8;
+        color: var(--primary);
+        font-weight: 700;
+        padding: 6px 16px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    /* Header Inner (Diff + Hint) */
+    .quiz-header-inner {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .difficulty-tag {
+        font-size: 0.75rem;
+        padding: 4px 12px;
+        border-radius: 12px;
+        color: white;
+        text-transform: uppercase;
+        font-weight: bold;
+    }
+
+    .diff-1 {
+        background: var(--success);
+    }
+
+    .diff-2 {
+        background: var(--warning);
+    }
+
+    .diff-3 {
+        background: var(--danger);
+    }
+
+    /* Hint Styles */
+    .hint-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+    }
+
+    .hint-cost {
+        font-size: 0.7rem;
+        color: #888;
+        margin-bottom: 2px;
+    }
+
+    .points-balance {
+        font-size: 0.7rem;
+        color: var(--primary);
+        font-weight: bold;
+        margin-top: 2px;
+    }
+
+    .btn-hint {
+        background: #fff3cd;
+        border: 1px solid #ffeeba;
+        color: #856404;
+        padding: 5px 12px;
+        border-radius: 15px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        transition: transform 0.1s;
+    }
+
+        .btn-hint:hover:not(:disabled) {
+            transform: scale(1.05);
+            background: #ffecb5;
+        }
+
+        .btn-hint:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-hint i {
+            color: #ffc107; /* Bulb Color */
+        }
+
+    .hint-box {
+        background: #e1f5fe;
+        color: #0277bd;
+        padding: 12px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+        text-align: left;
+        border-left: 4px solid #0277bd;
+        animation: slideIn 0.3s ease-out;
+    }
+
+    /* Question Text */
+    .question-text {
+        color: var(--text-color);
+        font-size: 1.2rem;
+        margin-bottom: 25px;
+        line-height: 1.5;
+        text-align: left;
+    }
+
+    /* Options */
+    .options-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    .option {
+        border: 2px solid #eef2f5;
+        padding: 12px 15px;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        text-align: left;
+    }
+
+        .option:hover {
+            border-color: var(--accent);
+            background: #f9fbfd;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: #eef4f8;
+        }
+
+    .opt-label {
+        background: #eee;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-weight: bold;
+        color: #555;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+    }
+
+    .option.selected .opt-label {
+        background: var(--primary);
+        color: white;
+    }
+
+    /* Actions (Buttons) */
+    .quiz-actions {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-top: 10px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.2s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+        justify-content: center;
+    }
+
+        .btn-primary:hover:not(:disabled) {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+    .btn-secondary {
+        background: transparent;
+        color: #777;
+        border: 2px solid #eee;
+        padding: 10px 20px;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-secondary:hover:not(:disabled) {
+            border-color: #ccc;
+            color: #555;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+    /* Results Specifics */
+    .score-circle {
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        margin: 0 auto 25px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border: 8px solid #eee;
+    }
+
+        .score-circle.pass {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .score-circle.fail {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        .score-circle h1 {
+            margin: 0;
+            font-size: 2.2rem;
+        }
+
+    .mistake-list {
+        text-align: left;
+    }
+
+    .full-width {
+        width: 100%;
+    }
+
+    .mb-2 {
+        margin-bottom: 10px;
+    }
+
+    .btn-text {
+        background: none;
+        border: none;
+        color: #777;
+        cursor: pointer;
+        text-decoration: underline;
+        margin-top: 10px;
+    }
+
+    /* Undo Button */
+    .btn-undo-fixed {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        border: none;
+        box-shadow: 0 5px 20px rgba(6, 68, 105, 0.3);
+        font-size: 1.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 100;
+        transition: var(--transition);
+    }
+
+        .btn-undo-fixed:hover {
+            transform: scale(1.1) rotate(-10deg);
+            background: var(--warning);
+        }
+
+    .animate-pop {
+        animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    /* Certificate Styles */
+    .confetti-icon {
+        font-size: 4rem;
+        color: gold;
+        margin-bottom: 20px;
+        animation: pop 0.5s ease-out;
+    }
+
+    .cert-topic {
+        color: var(--primary);
+        margin-bottom: 20px;
+    }
+
+    .cert-badge {
+        background: #f0f8ff;
+        border: 2px dashed var(--accent);
+        padding: 20px;
+        border-radius: 15px;
+        color: var(--primary);
+        font-weight: bold;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+    }
+
+    @@keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    @@keyframes pop {
+        0% {
+            transform: scale(0);
+        }
+
+        80% {
+            transform: scale(1.1);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    @@keyframes popUp {
+        from {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+</style>
+
+@code {
+    [Parameter] public int TopicId { get; set; }
+
+    private bool isLoading = true;
+    private bool isNavigating = false;
+    private bool quizFinished = false;
+    private bool showCertificate = false;
+    private string completedParentName = "";
+    private bool showHint = false;
+    private string selectedOption = "";
+    private string certUniqueId = "";
+
+    private CustomLinkedList<Question> quizList;
+    private Question currentQ;
+    private CustomQueue<Question> mistakeQueue = new CustomQueue<Question>();
+
+    private int questionIndex = 0;
+    private int score = 0;
+    private int percentage = 0;
+
+    protected override void OnInitialized()
+    {
+        if (User.currentUser == null) { Navigation.NavigateTo("/login"); return; }
+
+        UserAction.RecordAction("Quiz", "Started Quiz", 0);
+
+        try
+        {
+            quizList = Question.GenerateQuiz(TopicId);
+            if (quizList != null && quizList.count > 0)
+            {
+                currentQ = quizList.GetCurrent();
+            }
+        }
+        catch (Exception ex) { Console.WriteLine(ex.Message); }
+        finally { isLoading = false; }
+    }
+
+    private void SelectOption(string option)
+    {
+        selectedOption = option;
+        StateHasChanged();
+    }
+
+    private void UseHint()
+    {
+        if (showHint) return;
+        if (User.currentUser.Points >= 5)
+        {
+            User.DeductPoints(5);
+            showHint = true;
+        }
+    }
+
+    private void NextQuestion()
+    {
+        if (string.IsNullOrEmpty(selectedOption)) return;
+
+        if (selectedOption == currentQ.CorrectAnswer) score++;
+        else mistakeQueue.Enqueue(currentQ);
+
+        bool hasMore = quizList.GoNext();
+        if (hasMore)
+        {
+            currentQ = quizList.GetCurrent();
+            questionIndex++;
+            selectedOption = "";
+            showHint = false;
+        }
+        else FinishQuiz();
+    }
+
+    private void PreviousQuestion()
+    {
+        if (quizList.GoBack())
+        {
+            currentQ = quizList.GetCurrent();
+            questionIndex--;
+            selectedOption = "";
+            showHint = false;
+        }
+    }
+
+    private void FinishQuiz()
+    {
+        quizFinished = true;
+
+        bool passed;
+        string certUniqueIdOut;
+        string completedParentNameOut;
+
+        Question.ProcessQuizResult(User.currentUser.Id, TopicId, score, quizList.count,
+            out percentage, out passed, out completedParentNameOut, out certUniqueIdOut);
+
+        completedParentName = completedParentNameOut;
+        certUniqueId = certUniqueIdOut;
+
+        if (passed && !string.IsNullOrEmpty(completedParentName))
+        {
+            showCertificate = true;
+        }
+    }
+
+    private void UndoLastAction()
+    {
+        isNavigating = true;
+        StateHasChanged();
+        int focusId = 0;
+
+        if (UserAction.CanUndo())
+        {
+            UserAction.Undo();
+        }
+        var previousAction = UserAction.Peek();
+        if (previousAction != null && previousAction.ActionType == "Navigation" && previousAction.TopicId > 0)
+        {
+            UserAction.Undo();
+            focusId = previousAction.TopicId;
+        }
+        if (focusId > 0)
+        {
+            Navigation.NavigateTo($"/dashboard?focus={focusId}");
+        }
+        else
+        {
+            Navigation.NavigateTo("/dashboard");
+        }
+    }
+
+    private async Task DownloadCertificate()
+    {
+        string svgContent = CertificateGenerator.GenerateSVG(User.currentUser.Name, completedParentName, DateTime.Now, certUniqueId);
+        var bytes = System.Text.Encoding.UTF8.GetBytes(svgContent);
+        var b64 = Convert.ToBase64String(bytes);
+        var dataUrl = $"data:image/svg+xml;base64,{b64}";
+        await JS.InvokeVoidAsync("eval", $"var link = document.createElement('a'); link.download = 'certificate.svg'; link.href = '{dataUrl}'; document.body.appendChild(link); link.click(); document.body.removeChild(link);");
+    }
+
+    private void UnlockNext()
+    {
+        isNavigating = true;
+        StateHasChanged();
+
+        int focusId = 0;
+        if (Topic.AllSystemTopics != null && Topic.AllSystemTopics.ContainsKey(TopicId))
+        {
+            var current = Topic.AllSystemTopics.Get(TopicId);
+            if (current.ParentId.HasValue)
+            {
+                focusId = current.ParentId.Value;
+            }
+        }
+
+        if (UserAction.CanUndo()) UserAction.Undo();
+
+        var previousAction = UserAction.Peek();
+        if (previousAction != null && previousAction.ActionType == "Navigation" && previousAction.TopicId == focusId)
+        {
+            UserAction.Undo();
+        }
+
+        if (focusId > 0)
+        {
+            Navigation.NavigateTo($"/dashboard?focus={focusId}");
+        }
+        else
+        {
+            Navigation.NavigateTo("/dashboard");
+        }
+    }
+
+    private void ReloadQuiz() => Navigation.NavigateTo($"/quiz/{TopicId}", true);
+    private void GoHome() => Navigation.NavigateTo("/dashboard");
+}

@@ -1,0 +1,155 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\ui\\quiz.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:ui\\quiz.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\coredsa\\customlinkedlist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:coredsa\\customlinkedlist.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\ui\\dashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:ui\\dashboard.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\ui\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:ui\\login.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\coredsa\\customhashtable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:coredsa\\customhashtable.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|d:\\semester 3\\dsa\\dsa final project\\skilltreeproject\\bl\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{AB600323-A426-4BDC-92E0-D53C055E6C0E}|SkillTreeProject.csproj|solutionrelative:bl\\user.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 9,
+          "Children": [
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{34e76e81-ee4a-11d0-ae2e-00a0c90fffc3}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{b1e99781-ab81-11d0-b683-00aa00a3ee26}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{d78612c7-9962-4b83-95d9-268046dad23a}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:128:0:{116d2292-e37d-41cd-a077-ebacac4c8cc4}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:130:0:{1fc202d4-d401-403c-9834-5b218574bb67}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{3fd5e0cc-709a-4f8c-94c3-7f0f8dff5bb2}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:0:0:{eefa5220-e298-11d0-8f78-00a0c9110057}"
+            },
+            {
+              "$type": "Bookmark",
+              "Name": "ST:1:0:{e8b06f52-6d01-11d2-aa7d-00c04f990343}"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "Quiz.razor",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Quiz.razor",
+              "RelativeDocumentMoniker": "UI\\Quiz.razor",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Quiz.razor",
+              "RelativeToolTip": "UI\\Quiz.razor",
+              "ViewState": "AgIAAKkCAAAAAAAAAAAAALcCAAApAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-05T20:48:37.052Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "CustomLinkedList.cs",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\CoreDSA\\CustomLinkedList.cs",
+              "RelativeDocumentMoniker": "CoreDSA\\CustomLinkedList.cs",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\CoreDSA\\CustomLinkedList.cs",
+              "RelativeToolTip": "CoreDSA\\CustomLinkedList.cs",
+              "ViewState": "AgIAACsAAAAAAAAAAAAkwD0AAAAiAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-05T20:48:08.756Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "Dashboard.razor",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Dashboard.razor",
+              "RelativeDocumentMoniker": "UI\\Dashboard.razor",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Dashboard.razor",
+              "RelativeToolTip": "UI\\Dashboard.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAGkHAABSAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-05T05:20:34.75Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "CustomHashTable.cs",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\CoreDSA\\CustomHashTable.cs",
+              "RelativeDocumentMoniker": "CoreDSA\\CustomHashTable.cs",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\CoreDSA\\CustomHashTable.cs",
+              "RelativeToolTip": "CoreDSA\\CustomHashTable.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-05T04:24:35.711Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "Login.razor",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Login.razor",
+              "RelativeDocumentMoniker": "UI\\Login.razor",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\UI\\Login.razor",
+              "RelativeToolTip": "UI\\Login.razor",
+              "ViewState": "AgIAAN4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-01-05T04:23:50.853Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "User.cs",
+              "DocumentMoniker": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\BL\\User.cs",
+              "RelativeDocumentMoniker": "BL\\User.cs",
+              "ToolTip": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\BL\\User.cs",
+              "RelativeToolTip": "BL\\User.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-01-04T18:43:05.843Z"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

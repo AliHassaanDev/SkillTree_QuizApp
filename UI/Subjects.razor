@@ -1,0 +1,330 @@
+﻿@page "/subjects"
+@layout SkillTreeProject.UI.EmptyLayout
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@using SkillTreeProject.BL
+@using SkillTreeProject.CoreDSA
+@inject NavigationManager Navigation
+
+<!-- FontAwesome CDN for Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<div class="selection-container">
+    <div class="header-section">
+        <div class="logo-top">
+            <i class="fas fa-graduation-cap"></i> <span>Skill Tree</span>
+        </div>
+        <h1>Personalize Your Path</h1>
+        <p>Slide and select at least <strong>3 subjects</strong> to build your tree.</p>
+
+        <div class="counter-badge @(selectedIds.count >= 3 ? "ready" : "")">
+            @(selectedIds.count) / 3 Selected
+        </div>
+    </div>
+
+    <div class="subjects-slider">
+        @if (!string.IsNullOrEmpty(errorMessage))
+        {
+            <div class="error-card">
+                <i class="fas fa-exclamation-triangle"></i>
+                <p>@errorMessage</p>
+            </div>
+        }
+        else if (catalogList == null)
+        {
+            <div class="loading-card">
+                <div class="spinner"></div>
+                <p>Loading Catalog...</p>
+            </div>
+        }
+        else
+        {
+            // Clean UI: Iterating over a simple list provided by BL
+            var node = catalogList.head;
+            while (node != null)
+            {
+                var subject = node.Data;
+                // UI now calls Generic Contains method
+                bool isSelected = selectedIds.Contains(subject.Id);
+
+                <div class="subject-card @(isSelected ? "active" : "")" @onclick="() => ToggleSubject(subject.Id)">
+                    <div class="card-content">
+                        <div class="icon-wrapper">
+                            <i class="fas @GetIcon(subject.Name)"></i>
+                        </div>
+                        <h3>@subject.Name</h3>
+                        <p>Unlock the hierarchy of @subject.Name.</p>
+                    </div>
+                    <div class="check-mark">
+                        <i class="fas @(isSelected ? "fa-check-circle" : "fa-plus-circle")"></i>
+                    </div>
+                </div>
+
+                node = node.Next;
+            }
+        }
+    </div>
+
+    <div class="action-footer">
+        <button class="btn-start @(selectedIds.count >= 3 ? "enabled" : "disabled")"
+                @onclick="ConfirmSelection"
+                disabled="@(selectedIds.count < 3)">
+            BUILD MY TREE
+        </button>
+    </div>
+</div>
+
+<style>
+    .selection-container {
+        padding: 40px 20px;
+        background: #D0D7E1;
+        min-height: 100vh;
+        font-family: 'Segoe UI', sans-serif;
+        overflow-x: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .header-section {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .logo-top {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #064469;
+        margin-bottom: 10px;
+    }
+
+    .header-section h1 {
+        color: #072D44;
+        margin-bottom: 5px;
+    }
+
+    .header-section p {
+        color: #5790AB;
+    }
+
+    .counter-badge {
+        display: inline-block;
+        background: #9CCDDB;
+        color: #072D44;
+        padding: 6px 24px;
+        border-radius: 50px;
+        font-weight: 600;
+        margin-top: 15px;
+        transition: 0.3s;
+    }
+
+        .counter-badge.ready {
+            background: #064469;
+            color: white;
+        }
+
+    .subjects-slider {
+        display: flex;
+        gap: 30px;
+        padding: 20px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding-bottom: 40px; /* Space for shadows */
+    }
+
+        .subjects-slider::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .subjects-slider::-webkit-scrollbar-thumb {
+            background: #5790AB;
+            border-radius: 4px;
+        }
+
+    /* CARD STYLES */
+    .subject-card {
+        flex: 0 0 280px;
+        scroll-snap-align: center;
+        background: linear-gradient(135deg, #064469 0%, #5790AB 100%); /* Dark Blue */
+        border-radius: 30px;
+        padding: 30px;
+        cursor: pointer;
+        transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        box-shadow: 0 10px 20px rgba(7, 45, 68, 0.3);
+        border: 3px solid transparent;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 320px;
+    }
+
+        .subject-card:hover {
+            transform: translateY(-10px);
+            background: #072D44; /* Darkest Blue on Hover */
+        }
+
+        .subject-card.active {
+            border-color: #9CCDDB; /* Light Border */
+            background: #072D44; /* Darkest Blue */
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+        }
+
+    .icon-wrapper {
+        font-size: 3rem;
+        color: #9CCDDB; /* Light Blue Icon */
+        margin-bottom: 20px;
+        text-align: center;
+    }
+
+    .subject-card h3 {
+        color: #ffffff; /* White Text */
+        text-align: center;
+        font-size: 1.4rem;
+    }
+
+    .subject-card p {
+        color: #D0D7E1; /* Lightest Text */
+        text-align: center;
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    .check-mark {
+        text-align: center;
+        font-size: 2rem;
+        color: rgba(255,255,255,0.1);
+        margin-top: 20px;
+    }
+
+    .subject-card.active .check-mark {
+        color: #9CCDDB; /* Active checkmark color */
+    }
+
+    .btn-start {
+        display: block;
+        width: 320px;
+        margin: 20px auto;
+        padding: 18px;
+        border-radius: 50px;
+        border: none;
+        font-weight: bold;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .btn-start.disabled {
+            background: #b0bec5;
+            color: #eceff1;
+            cursor: not-allowed;
+        }
+
+        .btn-start.enabled {
+            background: #064469;
+            color: white;
+            box-shadow: 0 10px 25px rgba(6, 68, 105, 0.3);
+        }
+
+    .loading-card, .error-card {
+        margin: auto;
+        text-align: center;
+        color: #5790AB;
+    }
+
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #064469;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 15px;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+</style>
+
+@code {
+    private CustomLinkedList<Topic> catalogList;
+    private CustomLinkedList<int> selectedIds = new CustomLinkedList<int>();
+    private string errorMessage = "";
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            if (User.currentUser == null)
+            {
+                Navigation.NavigateTo("/login");
+                return;
+            }
+
+            catalogList = Topic.GetAvailableSubjects();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Failed to load subjects. " + ex.Message;
+        }
+    }
+
+    private void ToggleSubject(int id)
+    {
+        if (selectedIds.Contains(id))
+        {
+            selectedIds.Remove(id);
+        }
+        else
+        {
+            selectedIds.Add(id);
+        }
+        StateHasChanged();
+    }
+
+    private string GetIcon(string name)
+    {
+        if (string.IsNullOrEmpty(name)) return "fa-book";
+
+        var lowerName = name.ToLower();
+        if (lowerName.Contains("math")) return "fa-calculator";
+        if (lowerName.Contains("computer") || lowerName.Contains("code")) return "fa-laptop-code";
+        if (lowerName.Contains("physics")) return "fa-atom";
+        if (lowerName.Contains("chem")) return "fa-flask";
+        if (lowerName.Contains("bio")) return "fa-dna";
+        if (lowerName.Contains("history")) return "fa-landmark";
+        if (lowerName.Contains("eng")) return "fa-feather-alt";
+
+        return "fa-book-open";
+    }
+
+    private void ConfirmSelection()
+    {
+        if (selectedIds.count < 3)
+        {
+            errorMessage = "Please select at least 3 subjects.";
+            return;
+        }
+
+        try
+        {
+            var temp = selectedIds.head;
+            while (temp != null)
+            {
+                Topic.EnrollInNewSubject(User.currentUser.Id, temp.Data);
+                temp = temp.Next;
+            }
+            Navigation.NavigateTo("/dashboard");
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Enrollment failed: " + ex.Message;
+        }
+    }
+}

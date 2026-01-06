@@ -1,0 +1,271 @@
+﻿@page "/login"
+@page "/"
+@using Microsoft.AspNetCore.Components.Web
+@rendermode RenderMode.InteractiveServer
+@layout SkillTreeProject.UI.EmptyLayout
+@using SkillTreeProject.BL
+@using SkillTreeProject.UI
+@inject NavigationManager Navigation
+
+<!-- FontAwesome CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<div class="login-container">
+    <div class="login-card">
+        <!-- Left Side: Branding/Visuals -->
+        <div class="login-brand">
+            <div class="brand-content">
+                <div class="logo-top">
+                    <i class="fas fa-graduation-cap"></i> <span>Skill Tree</span>
+                </div>
+                <p>Unlock your potential one node at a time.</p>
+                <img src="quiz.png" alt="Login Visual" class="brand-image" />
+            </div>
+        </div>
+
+        <!-- Right Side: Login Form -->
+        <div class="login-form-section">
+            <h2>Welcome Back</h2>
+            <p class="text-muted">Please login to your account</p>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <div class="alert alert-danger">@errorMessage</div>
+            }
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" class="custom-input" @bind="email" placeholder="name@example.com" />
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" class="custom-input" @bind="password" placeholder="••••••••" />
+            </div>
+
+            <button class="btn-login" @onclick="HandleLogin">LOGIN</button>
+
+            <div class="login-footer">
+                <p>New to SkillTree? <a href="/signup">Create Account</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Palette:
+               Darkest: #072D44
+               Dark:    #064469
+               Medium:  #5790AB
+               Light:   #9CCDDB
+               Lightest:#D0D7E1
+            */
+
+    /* Page Background */
+    .login-container {
+        height: 100vh;
+        width: 100%;
+        background: #D0D7E1; /* Lightest */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Main Card */
+    .login-card {
+        display: flex;
+        width: 900px;
+        height: 550px;
+        background: #ffffff;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(7, 45, 68, 0.2); /* Shadow using Darkest */
+        overflow: hidden;
+    }
+
+    /* Left Side (Brand) */
+    .login-brand {
+        flex: 1;
+        background: linear-gradient(135deg, #064469 0%, #5790AB 100%); /* Darkest to Dark */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        text-align: center;
+        padding: 40px;
+        position: relative;
+    }
+
+    .logo-top {
+        font-size: 3rem;
+        font-weight: 700;
+        color: #fff;
+        margin-bottom: 10px;
+    }
+
+    .brand-content h1 {
+        font-size: 3rem;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: #ffffff; /* Lightest */
+    }
+
+    .brand-content p {
+        font-size: 1.1rem;
+        color: #9CCDDB; /* Light */
+        margin-bottom: 30px;
+    }
+
+    .brand-image {
+        max-width: 80%;
+        height: auto;
+        /* Optional: drop shadow for the svg */
+        filter: drop-shadow(0 10px 10px rgba(0,0,0,0.2));
+    }
+
+    /* Right Side (Form) */
+    .login-form-section {
+        flex: 1;
+        padding: 50px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        color: #072D44; /* Darkest */
+    }
+
+        .login-form-section h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #072D44; /* Darkest */
+            font-weight: 700;
+        }
+
+    .text-muted {
+        color: #5790AB;
+        margin-bottom: 30px;
+    }
+    /* Medium */
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+        .form-group label {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: #064469; /* Dark */
+            font-weight: 600;
+        }
+
+    .custom-input {
+        width: 100%;
+        padding: 12px 15px;
+        background: #f8f9fa;
+        border: 1px solid #5790AB; /* Light */
+        border-radius: 50px;
+        color: #072D44; /* Darkest */
+        font-size: 1rem;
+        outline: none;
+        transition: 0.3s;
+    }
+
+        .custom-input:focus {
+            background: #fff;
+            border-color: #064469; /* Dark */
+            box-shadow: 0 0 0 3px rgba(6, 68, 105, 0.1);
+        }
+
+        .custom-input::placeholder {
+            color: #9CCDDB;
+        }
+
+    .btn-login {
+        width: 100%;
+        padding: 14px;
+        margin-top: 10px;
+        background: linear-gradient(135deg, #064469 0%, #5790AB 100%); /* Dark */
+        border: none;
+        border-radius: 50px;
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s, background 0.2s;
+    }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(135deg,#5790AB 0%, #064469 100%); /* Medium */
+        }
+
+    .login-footer {
+        margin-top: 30px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: #5790AB;
+    }
+
+        .login-footer a {
+            color: #064469;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+            .login-footer a:hover {
+                text-decoration: underline;
+                color: #072D44;
+            }
+
+    .alert {
+        padding: 12px;
+        background: #ffebee;
+        border: 1px solid #ffcdd2;
+        color: #d32f2f;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        font-size: 0.9rem;
+    }
+</style>
+
+@code {
+    private string email;
+    private string password;
+    private string errorMessage;
+
+    protected override void OnInitialized()
+    {
+        try
+        {
+            User.InitializeSystem();
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "System Error: Could not load user data. " + ex.Message;
+        }
+    }
+
+    private void HandleLogin()
+    {
+        errorMessage = "";
+
+        try
+        {
+            string result = User.Login(email, password);
+
+            if (result == null)
+            {
+                Navigation.NavigateTo("/Dashboard");
+            }
+            else
+            {
+                errorMessage = result;
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Login Error: " + ex.Message;
+        }
+    }
+}

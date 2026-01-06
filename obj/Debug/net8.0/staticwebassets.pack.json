@@ -1,0 +1,53 @@
+{
+  "Files": [
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\obj\\Debug\\net8.0\\scopedcss\\projectbundle\\SkillTreeProject.bundle.scp.css",
+      "PackagePath": "staticwebassets\\SkillTreeProject.gyydxlit8i.bundle.scp.css"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\app.css",
+      "PackagePath": "staticwebassets\\app.css"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\bootstrap\\bootstrap.min.css",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\bootstrap\\bootstrap.min.css.map",
+      "PackagePath": "staticwebassets\\bootstrap\\bootstrap.min.css.map"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\favicon.png",
+      "PackagePath": "staticwebassets\\favicon.png"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\quiz.png",
+      "PackagePath": "staticwebassets\\quiz.png"
+    },
+    {
+      "Id": "D:\\semester 3\\DSA\\DSA Final Project\\SkillTreeProject\\wwwroot\\test.png",
+      "PackagePath": "staticwebassets\\test.png"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.SkillTreeProject.Microsoft.AspNetCore.StaticWebAssetEndpoints.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssetEndpoints.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.SkillTreeProject.Microsoft.AspNetCore.StaticWebAssets.props",
+      "PackagePath": "build\\Microsoft.AspNetCore.StaticWebAssets.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.build.SkillTreeProject.props",
+      "PackagePath": "build\\SkillTreeProject.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildMultiTargeting.SkillTreeProject.props",
+      "PackagePath": "buildMultiTargeting\\SkillTreeProject.props"
+    },
+    {
+      "Id": "obj\\Debug\\net8.0\\staticwebassets\\msbuild.buildTransitive.SkillTreeProject.props",
+      "PackagePath": "buildTransitive\\SkillTreeProject.props"
+    }
+  ],
+  "ElementsToRemove": []
+}
